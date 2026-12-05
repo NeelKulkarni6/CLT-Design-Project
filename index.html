@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SET Trainer Level 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#F6F4EF; --ink:#1F2430; --muted:#5F6673; --line:#DDD8CC; --white:#FFFFFF;
+  --red:#D7263D; --green:#1E9E5A; --purple:#6A3FA0;
+  --blue:#2F6FED; --blueTint:#EAF1FE;
+  --ok:#2E9E5B; --okTint:#E3F4EA; --okText:#1C6B3D;
+  --bad:#D64545; --badTint:#FBE6E6; --badText:#A12F2F;
+  --info:#F1EEE7; --lockText:#A3A09A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}body{font-family:Inter,Arial,sans-serif;background:#E4E1DA;color:var(--ink)}
+.frame{width:1440px;height:900px;background:var(--bg);position:absolute;overflow:hidden;transform-origin:0 0;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+/* top bar */
+.top{height:64px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.2px}
+.logo small{font-weight:500;color:var(--muted);font-size:15px;margin-left:10px;padding-left:12px;border-left:1px solid var(--line)}
+.stepper{display:flex;gap:8px;align-items:center}
+.pill{height:34px;border-radius:17px;padding:0 14px 0 6px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted);background:var(--info)}
+.pill i{font-style:normal;width:24px;height:24px;border-radius:12px;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted)}
+.pill.cur{background:var(--blue);color:#fff}.pill.cur i{color:var(--blue)}
+.pill.done{background:var(--okTint);color:var(--okText)}.pill.done i{background:var(--ok);color:#fff}
+.sep{width:16px;height:2px;background:var(--line)}
+.exit{width:36px;height:36px;border-radius:18px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px}
+/* prompt */
+.prompt{position:absolute;top:88px;left:0;right:0;text-align:center}
+.prompt h1{font-size:30px;font-weight:700;letter-spacing:-.3px}
+.prompt p{font-size:17px;color:var(--muted);margin-top:6px}
+/* stage */
+.stage{position:absolute;top:168px;left:0;right:0;height:270px;display:flex;justify-content:center;gap:40px}
+.cardwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cardlbl{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;line-height:16px}
+.card{width:180px;height:270px;background:var(--white);border-radius:16px;box-shadow:0 1px 2px rgba(31,36,48,.08),0 8px 24px rgba(31,36,48,.10);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;border:1px solid #ECE8DF}
+/* grid */
+.grid{position:absolute;top:462px;left:124px;width:1192px;display:grid;grid-template-columns:repeat(4,280px);gap:24px}
+.col{border-radius:16px;padding:0;position:relative}
+.colhead{height:32px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:0 0}
+.opt{height:56px;border-radius:12px;background:var(--white);border:1.5px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:17px;font-weight:600;position:relative}
+.opt .ic{width:26px;display:flex;justify-content:center}
+.opt .mark{position:absolute;right:14px;width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800}
+.col.active{outline:2px solid var(--blue);outline-offset:8px;background:var(--blueTint);box-shadow:0 0 0 8px var(--blueTint)}
+.col.locked .opt{background:#EFECE5;border-color:#E6E2D8;color:var(--lockText)}
+.col.locked .opt .ic{opacity:.35}
+.col.locked .colhead{color:var(--lockText)}
+.opt.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.reveal{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 0 0 5px rgba(31,36,48,.15)}
+.opt.ok{background:var(--okTint);border:2px solid var(--ok);color:var(--okText)}
+.opt.ok .mark{background:var(--ok)}
+.opt.bad{background:var(--badTint);border:2px solid var(--bad);color:var(--badText)}
+.opt.bad .mark{background:var(--bad)}
+.opt.dim{opacity:.55}
+/* feedback bubble */
+.fb{position:absolute;top:252px;left:0;width:280px;border-radius:12px;padding:11px 14px;font-size:15px;line-height:1.35;font-weight:500;display:flex;gap:10px;align-items:flex-start}
+.fb:before{content:"";position:absolute;top:-7px;left:130px;width:14px;height:14px;transform:rotate(45deg);background:inherit}
+.fb.ok{background:var(--okTint);color:var(--okText)}
+.fb.bad{background:var(--badTint);color:var(--badText)}
+.fb.info{background:#E9E6DE;color:var(--ink)}
+.fb b{font-weight:700}
+.fb .fi{flex:0 0 20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;margin-top:1px}
+.fb.ok .fi{background:var(--ok)}.fb.bad .fi{background:var(--bad)}.fb.info .fi{background:var(--ink)}
+/* bottom bar */
+.bottom{position:absolute;bottom:0;left:0;right:0;height:100px;background:var(--white);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 124px}
+.status{font-size:17px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:14px}
+.status b{color:var(--ink)}
+.btns{display:flex;gap:12px}
+.btn{height:52px;border-radius:12px;padding:0 26px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.ghost{background:var(--white);border:1.5px solid var(--line);color:var(--ink)}
+.btn.disabled{background:#E4E1DA;color:#A3A09A}
+.btn.okb{background:var(--ok);color:#fff}
+.dots{display:flex;gap:6px}.dots span{width:14px;height:14px;border-radius:7px;background:#E4E1DA}.dots span.on{background:var(--ok)}
+.progress{width:120px;height:8px;border-radius:4px;background:#E4E1DA;overflow:hidden}.progress div{height:100%;background:var(--ink)}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--info);color:var(--muted)}
+
+button{font-family:inherit;cursor:pointer}
+button.opt{width:100%;text-align:left;color:inherit}
+button.opt:disabled{cursor:default}
+.col.locked button.opt,.col:not(.active) button.opt:disabled{cursor:default}
+button.opt:focus-visible,.btn:focus-visible,.exit:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.opt .kbd{position:absolute;right:46px;font-size:12px;font-weight:600;color:#A3A09A;border:1px solid #E0DCD2;border-radius:5px;padding:1px 6px;opacity:0;transition:opacity .15s}
+.col.active .opt .kbd{opacity:1}
+.opt.ok .kbd,.opt.bad .kbd,.opt.sel .kbd{display:none}
+.opt{transition:background-color .15s,border-color .15s,opacity .3s,box-shadow .3s}
+.opt.reveal{animation:rev .3s ease-out}
+@keyframes rev{from{background:#fff;color:var(--ink)}}
+.fb{animation:fbin .15s ease-out both}
+@keyframes fbin{from{opacity:0;transform:translateY(-4px)}}
+.shake{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}16%,50%,84%{transform:translateX(-6px)}33%,67%{transform:translateX(6px)}}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(46,158,91,.0);border-color:var(--ok)}50%{box-shadow:0 0 0 6px rgba(46,158,91,.35);border-color:var(--ok)}}
+.col{transition:background-color .3s,box-shadow .3s}
+.btn{border:none}
+.btn.disabled{cursor:not-allowed}
+.exit{background:#fff}
+.scrim{position:absolute;inset:0;background:rgba(31,36,48,.45);display:flex;align-items:center;justify-content:center;z-index:10}
+.modal{background:#fff;border-radius:18px;padding:32px 36px;width:460px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h2{font-size:24px}.modal p{font-size:17px;color:var(--muted);margin:8px 0 24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style></head>
+<body><div id="frame" class="frame"></div><div id="live" class="sr" aria-live="polite"></div>
+<script>
+const COL={red:'#D7263D',green:'#1E9E5A',purple:'#6A3FA0'};
+const INK='#1F2430';
+let uid=0;
+function shapePath(s){
+  if(s==='diamond') return '<polygon points="4,27 57,3 110,27 57,51" />';
+  if(s==='oval') return '<rect x="4" y="4" width="106" height="46" rx="23" />';
+  // squiggle
+  return '<path d="M8,40 C2,24 16,6 38,10 C54,13 62,22 80,13 C94,6 108,8 110,20 C112,34 98,48 76,44 C60,41 52,32 34,42 C22,49 11,48 8,40 Z" />';
+}
+function shapeSVG(shape,color,shade,w=114,h=54,sw=3.5){
+  const c=COL[color]||color; const id='p'+(uid++);
+  let fill = shade==='solid'?c: shade==='open'?'none':`url(#${id})`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 114 54"><defs><pattern id="${id}" width="7" height="54" patternUnits="userSpaceOnUse"><rect x="0" y="0" width="2.2" height="54" fill="${c}"/></pattern></defs><g fill="${fill}" stroke="${c}" stroke-width="${sw}" stroke-linejoin="round">${shapePath(shape)}</g></svg>`;
+}
+function card(n,color,shade,shape,scale=1){
+  let s=''; for(let i=0;i<n;i++) s+=shapeSVG(shape,color,shade,114*scale,54*scale);
+  return `<div class="card" style="width:${180*scale}px;height:${270*scale}px;gap:${14*scale}px;border-radius:${16*scale}px">${s}</div>`;
+}
+// option icons
+function icon(trait,val){
+  if(trait==='color') return `<span style="width:20px;height:20px;border-radius:10px;background:${COL[val]};display:block"></span>`;
+  if(trait==='number'){let d='';for(let i=0;i<val;i++)d+=`<span style="width:6px;height:16px;border-radius:3px;background:currentColor;display:block"></span>`;return `<span style="display:flex;gap:3px">${d}</span>`;}
+  if(trait==='shading') return shapeSVG('oval',INK,val,32,16,3).replace(/#1F2430/g,'currentColor');
+  if(trait==='shape') return shapeSVG(val,'none','open',36,18,4).replace(/stroke="none"/,'stroke="currentColor"');
+  if(trait==='sd') return `<span style="font-size:22px;font-weight:700;line-height:1">${val==='same'?'=':'≠'}</span>`;
+}
+const VALS={color:['red','green','purple'],number:[1,2,3],shading:['solid','striped','open'],shape:['diamond','oval','squiggle']};
+const LBL={red:'Red',green:'Green',purple:'Purple',1:'One',2:'Two',3:'Three',solid:'Solid',striped:'Striped',open:'Open',diamond:'Diamond',oval:'Oval',squiggle:'Squiggle',same:'Same',different:'Different'};
+const HEAD={color:'Color',number:'Number',shading:'Shading',shape:'Shape'};
+function colOld(trait,opts){ // opts: {state:'active'|'locked'|'', marks:{val:'sel'|'ok'|'bad'|'reveal'|'dim'}, fb:{type,text}, sd:bool}
+  const vals=opts.sd?['same','different']:VALS[trait];
+  const lock=opts.state==='locked'?'<svg width="13" height="15" viewBox="0 0 13 15"><rect x="1" y="6" width="11" height="8" rx="2" fill="currentColor"/><path d="M3.5 6V4.5a3 3 0 0 1 6 0V6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>':'';
+  let o='';
+  for(const v of vals){
+    const m=(opts.marks||{})[v]||'';
+    const mk=m==='ok'?'<span class="mark">✓</span>':m==='bad'?'<span class="mark">✕</span>':'';
+    o+=`<div class="opt ${m}"><span class="ic">${icon(opts.sd?'sd':trait,v)}</span>${LBL[v]}${mk}</div>`;
+  }
+  let fb='';
+  if(opts.fb){const ic=opts.fb.type==='ok'?'✓':opts.fb.type==='bad'?'!':'i';
+    const top=opts.sd?188:252;
+    fb=`<div class="fb ${opts.fb.type}" style="top:${top}px"><span class="fi">${ic}</span><span>${opts.fb.text}</span></div>`;}
+  return `<div class="col ${opts.state||''}"><div class="colhead">${HEAD[trait]} ${lock}</div><div class="opts">${o}</div>${fb}</div>`;
+}
+function topbar(stage){ // stage 0..3
+  const names=['Learn','One card','Two cards','On your own'];
+  let p='';names.forEach((n,i)=>{const cls=i<stage?'done':i===stage?'cur':'';p+=(i?'<span class="sep"></span>':'')+`<span class="pill ${cls}"><i>${i<stage?'✓':i+1}</i>${n}</span>`});
+  return `<div class="top"><div class="logo">${shapeSVG('diamond','red','solid',28,14,2)}${shapeSVG('oval','green','striped',28,14,2)}${shapeSVG('squiggle','purple','open',28,14,2)} SET Trainer<small>Level 1 · The Four Traits</small></div><div class="stepper">${p}</div><div class="exit">✕</div></div>`;
+}
+function frameOld(id,o){
+  return `<div class="frame" id="${id}">${topbar(o.stage)}<div class="prompt"><h1>${o.h}</h1><p>${o.p}</p></div><div class="stage">${o.cards}</div><div class="grid">${o.cols}</div><div class="bottom"><div class="status">${o.status}</div><div class="btns">${o.btns}</div></div>${o.extra||''}</div>`;
+}
+
+// ---------- data ----------
+const TR=['color','number','shading','shape'];
+const KEY={color:'color',number:'n',shading:'shade',shape:'shape'};
+const C=(n,color,shade,shape)=>({n,color,shade,shape});
+const INTRO=C(2,'purple','solid','oval');
+const CARDS1=[C(3,'purple','striped','squiggle'),C(1,'green','solid','oval'),C(2,'red','open','diamond')];
+const PAIRS5=[[C(1,'red','open','diamond'),C(1,'green','open','oval')],[C(2,'green','striped','squiggle'),C(2,'purple','striped','squiggle')],[C(3,'red','solid','oval'),C(1,'red','open','oval')]];
+const PAIR6=[C(2,'purple','striped','squiggle'),C(3,'purple','solid','squiggle')];
+const val=(c,t)=>c[KEY[t]];
+const DEF={solid:'filled in',striped:'thin lines inside',open:'empty inside',diamond:'Pointy corners',oval:'Rounded ends',squiggle:'Wavy edges'};
+const NUMW={1:'one',2:'two',3:'three'};
+const H1={color:'Compare the shapes to each color dot.',number:'Count the shapes, not the lines inside them.',shading:'Look at the inside of the shape.',shape:'Look at the edges of the shape.'};
+const H2={color:'Look at the outline of one shape. Which dot matches it?',number:'Point at each shape as you count: 1, 2, 3.',shading:'Filled in = solid. Thin lines = striped. Empty = open.',shape:'Pointy corners = diamond. Rounded ends = oval. Wavy = squiggle.'};
+const P1={color:'What color are the shapes?',number:'How many shapes are on the card?',shading:'What’s inside the shapes?',shape:'What shape is it?'};
+const TH1={color:'Check the color on Card A, then on Card B.',number:'Count Card A, then count Card B.',shading:'Look at the inside of each shape. Are they filled the same way?',shape:'Look at the edges on each card.'};
+const TH2=(t,a)=>({color:`Card A is <b>${LBL[a.color].toLowerCase()}</b>. What color is Card B?`,number:`Card A has <b>${a.n}</b>. How many does Card B have?`,shading:`Card A is <b>${a.shade}</b>. What’s inside Card B?`,shape:`Card A is a <b>${a.shape}</b>. What shape is Card B?`})[t];
+const lv=(t,v)=>t==='number'?String(v):LBL[v].toLowerCase();
+function correct1(t,c){const v=val(c,t);
+  if(t==='color')return `Yes! Every shape is <b>${lv(t,v)}</b>.`;
+  if(t==='number')return `Yes! <b>${v}</b> shape${v>1?'s':''}.`;
+  if(t==='shading')return `Yes! <b>${LBL[v]}</b> means ${DEF[v]}.`;
+  return `Yes! ${DEF[v]} mean <b>${lv(t,v)}</b>.`;}
+function cmp(t,a,b){const va=val(a,t),vb=val(b,t),same=va===vb;
+  if(t==='number')return same?`Both have <b>${va}</b>.`:`${va} vs. ${vb}.`;
+  return same?`Both <b>${lv(t,va)}</b>.`:`${LBL[va]} vs. ${lv(t,vb)}.`;}
+const sdAns=(t,p)=>val(p[0],t)===val(p[1],t)?'same':'different';
+const INTRO_R={color:'Every shape is <b>purple</b>.',number:'Count the shapes: <b>two</b>.',shading:'The inside is filled in: <b>solid</b>.',shape:'Rounded ends, like a pill: <b>oval</b>.'};
+function cardName(c){const s=c.n>1?'s':'';return `${NUMW[c.n][0].toUpperCase()+NUMW[c.n].slice(1)} ${c.color} ${c.shade} ${c.shape}${s}`;}
+
+// ---------- state ----------
+let S, timers=[];
+const stats={named:0,compared:0,hints:0};
+const usedPairs=new Set();
+function clearT(){timers.forEach(clearTimeout);timers=[];}
+function later(f,ms){timers.push(setTimeout(f,ms));}
+function fresh(){return {marks:{},fb:{},miss:{},pulse:{},shake:null};}
+function goStage(stage,opts={}){clearT();
+  S={stage,idx:0,col:0,...fresh(),done:false,intro:0,sel:{},checked:false,locked:{},firstTry:true,streak:S&&stage===3?S.streak:0,pairsTried:0,pairs5:opts.pairs5||PAIRS5,pair:stage===3?PAIR6:null,modal:false,complete:false};
+  if(stage===0)runIntro();
+  if(stage===3){S.streak=0;usedPairs.add(key(PAIR6));}
+  render();}
+function runIntro(){S.intro=0;S.marks={};S.fb={};render();
+  TR.forEach((t,i)=>later(()=>{S.marks[t]={[val(INTRO,t)]:'reveal'};S.fb[t]={type:'info',text:INTRO_R[t]};S.intro=i+1;render();},700+i*1200));}
+const key=p=>[p[0],p[1]].map(c=>`${c.n}${c.color}${c.shade}${c.shape}`).sort().join('|');
+function randPair(){const r=()=>C(1+Math.floor(Math.random()*3),VALS.color[Math.floor(Math.random()*3)],VALS.shading[Math.floor(Math.random()*3)],VALS.shape[Math.floor(Math.random()*3)]);
+  for(let k=0;k<500;k++){const p=[r(),r()];const kk=key(p);if(p[0].n===p[1].n&&p[0].color===p[1].color&&p[0].shade===p[1].shade&&p[0].shape===p[1].shape)continue;if(usedPairs.has(kk))continue;usedPairs.add(kk);return p;}
+  return [r(),r()];}
+const curCard=()=>S.stage===1?CARDS1[S.idx]:null;
+const curPair=()=>S.stage===2?S.pairs5[S.idx]:S.stage===3?S.pair:null;
+
+// ---------- actions ----------
+function pick(t,v){
+  if(S.modal||S.complete)return;
+  const st=S.stage;
+  if(st===1||st===2){
+    if(S.done||TR[S.col]!==t)return;
+    if(S.marks[t]&&Object.values(S.marks[t]).includes('ok'))return;
+    const ans=st===1?val(curCard(),t):sdAns(t,curPair());
+    S.marks[t]=S.marks[t]||{};
+    if(String(v)===String(ans)){
+      for(const k in S.marks[t])if(S.marks[t][k]==='bad')S.marks[t][k]='dim';
+      S.marks[t][v]='ok';delete S.pulse[t];
+      S.fb[t]={type:'ok',text:st===1?correct1(t,curCard()):`Right. ${cmp(t,...curPair()).replace(/\.$/,'')}: <b>${ans}</b>.`};
+      if(st===1)stats.named++;
+      announce(S.fb[t].text);
+      if(S.col===3){S.done=true;if(st===2)stats.compared+=4;render();}
+      else{render();later(()=>{S.col++;render();focusCol();},600);}
+    }else{
+      S.marks[t][v]='bad';S.miss[t]=(S.miss[t]||0)+1;stats.hints++;
+      const m=S.miss[t];
+      const h=st===1?(m===1?H1[t]:H2[t]):(m===1?TH1[t]:TH2(t,curPair()[0]));
+      S.fb[t]={type:'bad',text:`Not quite. <b>${h}</b> Try again.`};
+      if(m>=3)S.pulse[t]=ans;
+      S.shake=t+'|'+v;announce(S.fb[t].text);render();S.shake=null;
+    }
+  } else if(st===3){
+    if(S.locked[t]||S.summary)return;
+    S.sel[t]=v;
+    if(S.marks[t])delete S.marks[t];
+    render();
+  }
+}
+function check(){
+  const p=curPair();let wrong=0;
+  TR.forEach(t=>{if(S.locked[t])return;const ans=sdAns(t,p);
+    if(S.sel[t]===ans){S.locked[t]=true;S.marks[t]={[ans]:'ok'};S.fb[t]={type:'ok',text:cmp(t,...p)};delete S.pulse[t];}
+    else{wrong++;S.miss[t]=(S.miss[t]||0)+1;stats.hints++;S.marks[t]={[S.sel[t]]:'bad'};
+      const m=S.miss[t];S.fb[t]={type:'bad',text:`<b>${m===1?TH1[t]:TH2(t,p[0])}</b>`};if(m>=3)S.pulse[t]=ans;}
+  });
+  if(wrong){S.firstTry=false;S.streak=0;S.wrongCount=wrong;S.shake='check';announce(`${4-wrong} of 4 right.`);render();S.shake=null;return;}
+  stats.compared+=4;S.pairsTried++;
+  if(S.firstTry)S.streak++;
+  S.summary=true;
+  if(S.streak>=3){render();later(()=>{S.complete=true;render();},900);return;}
+  render();
+}
+function nextPair(){S.pair=randPair();Object.assign(S,fresh(),{sel:{},locked:{},firstTry:true,summary:false,wrongCount:0});render();}
+function primary(){
+  if(S.modal)return;
+  if(S.complete){goStage(3);return;}
+  if(S.stage===0){if(S.intro>=4)goStage(1);return;}
+  if(S.stage===1||S.stage===2){if(!S.done)return;
+    const max=S.stage===1?3:S.pairs5.length;
+    if(S.idx<max-1){S.idx++;Object.assign(S,fresh(),{col:0,done:false});render();focusCol();}
+    else goStage(S.stage+1);
+    return;}
+  if(S.stage===3){if(S.summary){nextPair();return;}
+    if(TR.every(t=>S.sel[t]))check();}
+}
+function review(){goStage(2,{pairs5:[randPair(),randPair(),randPair()]});}
+function exitAsk(){S.modal=true;render();}
+function exitStay(){S.modal=false;render();}
+function exitLeave(){const st=S.complete?3:S.stage;S.modal=false;goStage(st);}
+
+// ---------- render ----------
+function colHTML(t,o){ // o:{state,sd,clickable}
+  const vals=o.sd?['same','different']:VALS[t];
+  const lock=o.state==='locked'?'<svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><rect x="1" y="6" width="11" height="8" rx="2" fill="currentColor"/><path d="M3.5 6V4.5a3 3 0 0 1 6 0V6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>':'';
+  let h='';
+  vals.forEach((v,i)=>{let m=(S.marks[t]||{})[v]||'';
+    if(S.stage===3&&!m&&S.sel[t]===v)m='sel';
+    const mk=m==='ok'?'<span class="mark">✓</span>':m==='bad'?'<span class="mark">✕</span>':'';
+    const pulse=String(S.pulse[t])===String(v)?' pulse':'';
+    const shake=S.shake===t+'|'+v?' shake':'';
+    const dis=!o.clickable?' disabled':'';
+    h+=`<button class="opt ${m}${pulse}${shake}" data-t="${t}" data-v="${v}"${dis} aria-label="${HEAD[t]}: ${LBL[v]}${m==='ok'?', correct':m==='bad'?', incorrect':''}"><span class="ic">${icon(o.sd?'sd':t,v)}</span>${LBL[v]}${mk}<span class="kbd">${i+1}</span></button>`;});
+  let fb='';const f=S.fb[t];
+  if(f){const ic=f.type==='ok'?'✓':f.type==='bad'?'!':'i';fb=`<div class="fb ${f.type}" style="top:${o.sd?188:252}px"><span class="fi">${ic}</span><span>${f.text}</span></div>`;}
+  return `<div class="col ${o.state||''}" data-col="${t}"><div class="colhead">${HEAD[t]} ${lock}</div><div class="opts">${h}</div>${fb}</div>`;
+}
+function topbarP(stage){const names=['Learn','One card','Two cards','On your own'];let p='';
+  names.forEach((n,i)=>{const cls=i<stage?'done':i===stage?'cur':'';p+=(i?'<span class="sep"></span>':'')+`<span class="pill ${cls}"><i>${i<stage?'✓':i+1}</i>${n}</span>`});
+  return `<div class="top"><div class="logo">${shapeSVG('diamond','red','solid',28,14,2)}${shapeSVG('oval','green','striped',28,14,2)}${shapeSVG('squiggle','purple','open',28,14,2)} SET Trainer<small>Level 1 · The Four Traits</small></div><div class="stepper" aria-label="Progress">${p}</div><button class="exit" id="exit" aria-label="Leave level">✕</button></div>`;}
+const two=(a,b)=>`<div class="cardwrap"><span class="cardlbl">Card A</span>${a}</div><div class="cardwrap"><span class="cardlbl">Card B</span>${b}</div>`;
+const cardOf=(c,s=1)=>card(c.n,c.color,c.shade,c.shape,s);
+function dots(n){let d='';for(let i=0;i<3;i++)d+=`<span class="${i<n?'on':''}"></span>`;return `<span class="dots">${d}</span>`;}
+function render(){
+  const root=document.getElementById('frame');
+  if(S.complete){root.innerHTML=completeHTML();bind();return;}
+  let h,p,cards,cols='',status,btns;
+  const st=S.stage;
+  if(st===0){h='Every SET card has 4 traits';p=S.intro>=4?'Each trait has 3 possible values. That’s all you need to read any card.':'Watch how we read this card, one trait at a time.';
+    cards=cardOf(INTRO);TR.forEach(t=>cols+=colHTML(t,{clickable:false}));
+    status=`<span class="progress"><div style="width:${S.intro*25}%"></div></span> <span>${S.intro>=4?'All 4 traits shown':'Showing trait '+Math.max(1,S.intro+ (S.intro<4?1:0))+' of 4'}</span>`;
+    btns=`<button class="btn ghost" id="replay">↻ Replay</button><button class="btn ${S.intro>=4?'primary':'disabled'}" id="primary" ${S.intro>=4?'':'disabled'}>Your turn →</button>`;}
+  else if(st===1){const c=curCard();const t=TR[S.col];
+    h=S.done?'Card complete':P1[t];p=S.done?`${cardName(c)}. You read every trait.`:'Pick one answer. The next trait unlocks when you get it right.';
+    cards=cardOf(c);
+    TR.forEach((tt,i)=>{const state=S.done?'':i===S.col?'active':i>S.col?'locked':'';cols+=colHTML(tt,{state,clickable:!S.done&&i===S.col});});
+    const hu=TR.reduce((a,x)=>a+(S.miss[x]||0),0);
+    status=`<span class="tag">Card ${S.idx+1} of 3</span> <span>${S.done?`<b>4 of 4</b> traits correct · ${hu} hint${hu===1?'':'s'} used`:`Trait <b>${S.col+1} of 4</b>: ${HEAD[t]}`}</span>`;
+    btns=`<button class="btn ${S.done?'primary':'disabled'}" id="primary" ${S.done?'':'disabled'}>Next card →</button>`;}
+  else if(st===2){const pr=curPair();const t=TR[S.col];
+    h=S.done?'Pair complete':`Is the ${t} the same or different?`;p=S.done?'You compared every trait.':'Compare Card A and Card B, one trait at a time.';
+    cards=two(cardOf(pr[0],.92),cardOf(pr[1],.92));
+    TR.forEach((tt,i)=>{const state=S.done?'':i===S.col?'active':i>S.col?'locked':'';cols+=colHTML(tt,{sd:true,state,clickable:!S.done&&i===S.col});});
+    status=`<span class="tag">Pair ${S.idx+1} of ${S.pairs5.length}</span> <span>${S.done?'<b>4 of 4</b> traits compared':`Trait <b>${S.col+1} of 4</b>: ${HEAD[t]}`}</span>`;
+    btns=`<button class="btn ${S.done?'primary':'disabled'}" id="primary" ${S.done?'':'disabled'}>Next pair →</button>`;}
+  else{const pr=S.pair;
+    cards=two(cardOf(pr[0],.92),cardOf(pr[1],.92));
+    const anyBad=TR.some(t=>!S.locked[t]&&S.marks[t]&&Object.values(S.marks[t]).includes('bad'));
+    if(S.summary){const mt=TR.filter(t=>sdAns(t,pr)==='same'),df=TR.filter(t=>sdAns(t,pr)==='different');
+      h=S.firstTry?'All 4 correct':'All 4 correct now';
+      p=`${mt.length} trait${mt.length===1?'':'s'} match${mt.length===1?'es':''}${mt.length?' ('+mt.join(', ')+')':''}. ${df.length} trait${df.length===1?'':'s'} differ${df.length===1?'s':''}${df.length?' ('+df.join(', ')+')':''}.`;}
+    else if(S.wrongCount&&anyBad){h=`${4-S.wrongCount} of 4 right. Fix the red one${S.wrongCount>1?'s':''}.`;p='Change those answers, then check again.';}
+    else if(S.wrongCount){h='Ready to check again';p='Tap Check again when you’re happy with your fix.';}
+    else{h='Compare all 4 traits on your own';p='Answer every column, then check. Get 3 pairs right in a row to finish.';}
+    TR.forEach(t=>cols+=colHTML(t,{sd:true,clickable:!S.locked[t]&&!S.summary}));
+    const ready=TR.every(t=>S.sel[t])&&!anyBad;
+    status=`<span>Streak</span> ${dots(S.streak)} <span>${!S.firstTry&&!S.summary?'<b>Back to 0</b> · this pair won’t count':`<b>${S.streak} of 3</b>`}</span>`;
+    const label=S.summary?'Next pair →':S.wrongCount?'Check again':'Check answers';
+    const rev=S.pairsTried>=5&&!S.summary?'<button class="btn ghost" id="review">Review two-card practice</button>':'';
+    btns=`${rev}<button class="btn ${S.summary||ready?'primary':'disabled'}" id="primary" ${S.summary||ready?'':'disabled'}>${label}</button>`;}
+  root.innerHTML=`${topbarP(st)}<div class="prompt"><h1>${h}</h1><p>${p}</p></div><div class="stage">${cards}</div><div class="grid">${cols}</div><div class="bottom"><div class="status">${status}</div><div class="btns">${btns}</div></div>${S.modal?modalHTML():''}`;
+  bind();
+}
+function completeHTML(){
+  const groups=[['Color',VALS.color,'color'],['Number',VALS.number,'number'],['Shading',VALS.shading,'shading'],['Shape',VALS.shape,'shape']];
+  return `${topbarP(4)}<div style="position:absolute;top:120px;left:0;right:0;text-align:center"><div style="width:88px;height:88px;border-radius:44px;background:var(--ok);color:#fff;font-size:48px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto">✓</div><h1 style="font-size:40px;margin-top:24px;letter-spacing:-.5px">You can read all 4 traits</h1><p style="font-size:19px;color:var(--muted);margin-top:10px">3 pairs in a row, no mistakes. That’s Level 1 done.</p></div>
+<div style="position:absolute;top:400px;left:220px;width:1000px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px">${groups.map(([h,v,t])=>`<div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px"><div class="colhead" style="justify-content:flex-start;height:auto">${h}</div><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${v.map(x=>`<div style="display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600"><span class="ic" style="width:36px;display:flex;justify-content:center">${icon(t,x)}</span>${LBL[x]}</div>`).join('')}</div></div>`).join('')}</div>
+<div style="position:absolute;top:660px;left:0;right:0;display:flex;justify-content:center;gap:48px;font-size:17px;color:var(--muted)"><span><b style="color:var(--ink);font-size:24px">${stats.named}</b> traits named</span><span><b style="color:var(--ink);font-size:24px">${stats.compared}</b> traits compared</span><span><b style="color:var(--ink);font-size:24px">${stats.hints}</b> hints used</span></div>
+<div class="bottom"><div class="status"><span>Up next: <b>Is it a SET?</b> Check 3 cards using what you just learned.</span></div><div class="btns"><button class="btn ghost" id="restart">Start over</button><button class="btn primary" id="primary">Practice more</button></div></div>${S.modal?modalHTML():''}`;}
+function modalHTML(){return `<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Leave Level 1?</h2><p>You’ll restart this stage next time.</p><div class="btns"><button class="btn ghost" id="stay">Stay</button><button class="btn primary" id="leave">Leave</button></div></div></div>`;}
+function bind(){
+  document.querySelectorAll('.opt[data-t]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;pick(b.dataset.t,isNaN(+v)?v:+v);});
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f;};
+  on('primary',primary);on('replay',()=>{clearT();runIntro();});on('exit',exitAsk);on('stay',exitStay);on('leave',exitLeave);on('review',review);
+  on('restart',()=>{stats.named=stats.compared=stats.hints=0;usedPairs.clear();goStage(0);});
+}
+function focusCol(){const c=document.querySelector('.col.active .opt');if(c)c.focus();}
+function announce(t){const a=document.getElementById('live');a.textContent='';setTimeout(()=>a.innerHTML=t.replace(/<[^>]+>/g,''),30);}
+document.addEventListener('keydown',e=>{
+  if(S.modal){if(e.key==='Escape')exitStay();return;}
+  if(['1','2','3'].includes(e.key)){const n=+e.key-1;
+    let t=null;if(S.stage===1||S.stage===2)t=TR[S.col];
+    else if(S.stage===3){const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.col');t=f?f.dataset.col:TR.find(x=>!S.sel[x]&&!S.locked[x]);}
+    if(!t)return;const vals=S.stage===1?VALS[t]:['same','different'];if(n<vals.length)pick(t,vals[n]);}
+  if(e.key==='Enter'&&!(document.activeElement&&document.activeElement.classList.contains('opt')))primary();
+});
+function fit(){const s=Math.min(window.innerWidth/1440,window.innerHeight/900);const f=document.getElementById('frame');f.style.transform=`scale(${s})`;f.style.left=Math.max(0,(window.innerWidth-1440*s)/2)+'px';f.style.top=Math.max(0,(window.innerHeight-900*s)/2)+'px';}
+window.addEventListener('resize',fit);
+S=null;fit();goStage(0);
+
+</script></body></html>
